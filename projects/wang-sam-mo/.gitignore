@@ -1,0 +1,11 @@
+# regenerable / heavy local files
+node_modules/
+render/node_modules/
+frames/
+previews/
+logs/
+output/
+web/data/*.tmp
+
+# supplied recording (kept local; add your own voiceover/ folder to re-render)
+voiceover/

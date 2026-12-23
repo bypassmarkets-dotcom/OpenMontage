@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Tour The Wang · อ.วังสามหมอ 3D Map</title>
+<style>
+@font-face{font-family:'Kanit';src:url('fonts/Kanit-Regular.ttf');font-weight:400}
+@font-face{font-family:'Kanit';src:url('fonts/Kanit-Medium.ttf');font-weight:500}
+@font-face{font-family:'Kanit';src:url('fonts/Kanit-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Kanit';src:url('fonts/Kanit-Bold.ttf');font-weight:700}
+@font-face{font-family:'Kanit';src:url('fonts/Kanit-ExtraBold.ttf');font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06121a;font-family:'Kanit',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+#shade{position:absolute;inset:0;pointer-events:none;
+  background:
+   linear-gradient(180deg, rgba(4,13,20,.94) 0%, rgba(4,13,20,.72) 9%, rgba(4,13,20,.25) 20%, rgba(4,13,20,0) 28%, rgba(4,13,20,0) 66%, rgba(4,13,20,.62) 79%, rgba(4,13,20,.95) 100%);}
+#frame{position:absolute;inset:26px;border:1.5px solid rgba(255,209,102,.22);border-radius:34px;pointer-events:none}
+
+#brand{position:absolute;top:58px;left:64px;display:flex;align-items:center;gap:18px}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#ffd166,#ff8a3d);color:#0b1a22;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;letter-spacing:-1px}
+.brandTxt{font-weight:700;font-size:30px;letter-spacing:3px}
+.brandSub{font-weight:500;font-size:21px;color:rgba(220,240,248,.62);letter-spacing:.5px;margin-top:-2px}
+#badge{position:absolute;top:64px;right:64px;padding:9px 24px;border:2px solid rgba(255,209,102,.72);border-radius:999px;font-weight:600;font-size:26px;color:#ffd166;background:rgba(4,13,20,.55)}
+
+#header{position:absolute;top:138px;left:64px;right:64px;opacity:0}
+#header .k{font-size:25px;color:#ffd166;font-weight:600;letter-spacing:1.5px}
+#header .t{font-size:68px;font-weight:800;line-height:1.12;text-shadow:0 6px 28px rgba(0,0,0,.55)}
+#header .t small{font-size:42px;font-weight:600;color:#cfe6ee}
+
+#hero{position:absolute;top:360px;left:56px;right:56px;opacity:0;text-align:center;padding:34px 26px 38px;border-radius:40px;
+  background:radial-gradient(ellipse at center, rgba(5,17,25,.82) 0%, rgba(5,17,25,.62) 55%, rgba(5,17,25,0) 100%);will-change:opacity,transform}
+#hero .kicker{font-size:30px;font-weight:600;color:#ffd166;letter-spacing:2px;margin-bottom:6px}
+#hero .main{font-size:108px;font-weight:800;line-height:1.12;text-shadow:0 8px 34px rgba(0,0,0,.65)}
+#hero .main2{font-size:72px;font-weight:700;line-height:1.15;color:#ffd166;text-shadow:0 6px 26px rgba(0,0,0,.6)}
+#hero .sub{font-size:38px;font-weight:500;color:#d7ecf3;margin-top:16px;line-height:1.3}
+#hero .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+#hero .stats span{font-size:32px;font-weight:600;padding:8px 22px;border-radius:999px;background:rgba(255,209,102,.16);border:1.5px solid rgba(255,209,102,.55);color:#ffe3a3}
+#hero.big .main{font-size:230px;line-height:1;color:#ffd166;text-shadow:0 0 60px rgba(255,160,60,.45),0 10px 40px rgba(0,0,0,.6)}
+#hero.final .main{font-size:104px;letter-spacing:2px;background:linear-gradient(180deg,#fff 20%,#ffd166 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(0,0,0,.65))}
+#hero.final .sub{font-size:40px;color:#e9f5f9}
+#hero.heroName .main{font-size:132px}
+
+#chips{position:absolute;top:366px;left:64px;right:64px;height:700px}
+.chip{position:absolute;left:0;display:flex;align-items:center;gap:16px;opacity:0;will-change:opacity,transform;
+  background:rgba(6,21,30,.82);border:1.5px solid rgba(120,220,240,.36);border-radius:999px;padding:10px 30px 12px 12px;font-size:34px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.chip.sm{font-size:29px;padding:10px 26px 12px 12px}.chip.xs{font-size:25px;padding:9px 24px 11px 10px}.chip.sm .num,.chip.sm .ic,.chip.xs .num,.chip.xs .ic{width:46px;height:46px;font-size:22px}.chip.title{background:none;border:none;box-shadow:none;padding:0 0 6px 4px;font-size:36px;font-weight:700;color:#ffd166;letter-spacing:1px}
+.chip .num{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#ffd166,#ff8a3d);color:#0b1a22;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chip.no .num{background:rgba(255,255,255,.12);color:#ffd166;border:1.5px solid rgba(255,209,102,.5);font-size:24px}
+.chip .num.plain{font-size:28px}
+.chip .ic{width:54px;height:54px;border-radius:50%;background:rgba(95,227,255,.16);border:1.5px solid rgba(95,227,255,.55);color:#8ceaff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.pin{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%}
+.pinLabel{font-size:30px;font-weight:600;padding:6px 20px 8px;border-radius:14px;background:rgba(5,18,26,.86);border:1.5px solid rgba(255,209,102,.6);color:#fff;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.pinStem{width:3px;height:36px;background:linear-gradient(180deg,#ffd166,rgba(255,209,102,.15))}
+.pinDot{width:18px;height:18px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 5px rgba(255,209,102,.28),0 0 18px rgba(255,180,70,.9);margin-bottom:-9px}
+
+#cap{position:absolute;left:66px;right:66px;bottom:158px;display:flex;justify-content:center;opacity:0}
+#cap .inner{max-width:948px;background:rgba(4,14,21,.78);border:1.5px solid rgba(255,255,255,.1);border-radius:28px;padding:18px 34px 24px;font-size:50px;font-weight:600;line-height:1.3;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+#foot{position:absolute;left:64px;right:64px;bottom:52px}
+#foot .line{height:2px;background:linear-gradient(90deg,rgba(255,209,102,.75),rgba(255,209,102,.08));border-radius:2px;margin-bottom:14px}
+#foot .row{display:flex;justify-content:space-between;font-size:21px;color:rgba(214,236,244,.62);font-weight:400;letter-spacing:.3px}
+#prog{position:absolute;left:64px;bottom:44px;height:3px;background:#ffd166;width:0;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="shade"></div>
+  <div id="frame"></div>
+
+  <div id="brand"><div class="logo">TW</div><div><div class="brandTxt">TOUR THE WANG</div><div class="brandSub">แผนที่ 3 มิติ · เรื่องเล่าท้องถิ่น</div></div></div>
+  <div id="badge">3D MAP · 9:16</div>
+
+  <div id="header"><div class="k">แผนที่ 3 มิติจากข้อมูลจริง</div><div class="t">อ.วังสามหมอ <small>· จ.อุดรธานี</small></div></div>
+
+  <div id="hero"></div>
+  <div id="chips"></div>
+  <div id="pins"></div>
+  <div id="cap"><div class="inner"></div></div>
+
+  <div id="foot">
+    <div class="line"></div>
+    <div class="row"><span>Tour The Wang · อ.วังสามหมอ จ.อุดรธานี</span><span>แผนที่ © OpenStreetMap · ภูมิประเทศ AWS Terrain Tiles</span></div>
+  </div>
+</div>
+<script src="story.js"></script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
