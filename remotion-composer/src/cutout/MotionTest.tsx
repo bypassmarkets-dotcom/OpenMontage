@@ -5,7 +5,7 @@ import { MapSet } from "./MapSet";
 import { blink, drift, speaking, Span, talk, walk } from "./motion";
 import { BODY_HEIGHT, CANVAS, GROUND, NongWang, NongWangProps } from "./NongWang";
 import { RiceField } from "./Sets";
-import { clamp, FONT, Layer, Motes, pop, Set2D, Subtitle } from "./Stage";
+import { clamp, FONT, Layer, Motes, pop, Set2D, Subtitle, swing } from "./Stage";
 
 const GOLDEN: NonNullable<NongWangProps["light"]> = { tint: "#FFC27A", amount: 0.3, rim: "#FFF0B8", side: 1 };
 
@@ -47,7 +47,7 @@ const WalkIn: React.FC = () => {
   const x = (width > height ? 360 : 0) + interpolate(frame, [0, 66], [560, 960], { ...clamp, easing: Easing.out(Easing.sin) });
   const pan = interpolate(frame, [0, 66], [-150, 0], { ...clamp, easing: Easing.out(Easing.sin) });
   const w = walk(frame, amount);
-  const wave = pop(frame, 68);
+  const wave = swing(frame, 68);
   return (
     <Set2D push={0.03} x={pan} focus={[960, 1150]}>
       <RiceField>
@@ -58,7 +58,7 @@ const WalkIn: React.FC = () => {
             turn={interpolate(frame, [60, 72], [0.9, 0.1], clamp)} feet={amount > 0.3 ? 1 : 0}
             headTilt={drift(frame) * 1.6 + wave * 3} hairSway={-6 * amount + drift(frame, 1.1, 1) * 2.5}
             bodyTilt={w.sway + 1.5 * amount} bob={w.bob} legL={w.legL} legR={w.legR} liftL={w.liftL} liftR={w.liftR}
-            armL={[12 + w.armL, 12]} armR={[12 + w.armR + wave * 122, 12 + wave * (22 + Math.sin(frame / 2.6) * 20)]} handR={wave > 0.4 ? "open" : "relaxed"}
+            armL={[12 + w.armL, 12]} armR={[12 + w.armR + wave * 112, 12 + wave * (8 + Math.sin(frame / 2.6) * 18)]} handR={wave > 0.4 ? "open" : "relaxed"}
           />
         </Layer>
       </RiceField>
@@ -82,7 +82,7 @@ const Explain: React.FC = () => {
   const { width, height } = useVideoConfig();
   const speech: Span[] = [[4, 44], [52, 96]];
   const said = speaking(frame, speech) ? 1 : 0.4;
-  const point = pop(frame, 50);
+  const point = swing(frame, 50);
   const portrait = height > width;
   const x = portrait ? 800 : 820;
   return (
@@ -95,7 +95,7 @@ const Explain: React.FC = () => {
             turn={interpolate(frame, [44, 52], [-0.15, 0.65], clamp)}
             headTilt={drift(frame, 1.9) * 1.8 * said - point * 2} headDrop={drift(frame, 1.3, 2) * 4 * said} hairSway={drift(frame - 3, 1.9) * 3}
             bodyTilt={drift(frame, 3.1, 1) * 0.5}
-            armL={[14 + drift(frame, 2.6) * 2, 10]} armR={[10 + point * 128, 10 + point * 14 + drift(frame, 1.5) * 3 * point]} handR={point > 0.4 ? "point" : "relaxed"}
+            armL={[14 + drift(frame, 2.6) * 2, 10]} armR={[10 + point * 114, 10 + point * 16 + drift(frame, 1.5) * 3 * point]} handR={point > 0.4 ? "point" : "relaxed"}
           />
         </Layer>
       </RiceField>

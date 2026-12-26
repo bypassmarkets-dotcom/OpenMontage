@@ -24,6 +24,10 @@ export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 export const pop = (frame: number, at: number) =>
   interpolate(frame, [at, at + 9], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.8)) });
 
+/** Raise an arm: quick, with a small overshoot so the hand never swings behind the head. */
+export const swing = (frame: number, at: number) =>
+  interpolate(frame, [at, at + 11], [0, 1], { ...clamp, easing: Easing.out(Easing.back(0.7)) });
+
 interface Camera { zoom: number; x: number; y: number; focus: [number, number] }
 const CameraContext = React.createContext<Camera>({ zoom: 1, x: 0, y: 0, focus: [960, 960] });
 
