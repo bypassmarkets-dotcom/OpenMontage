@@ -40,11 +40,11 @@ Any cut can carry a pre-rendered character clip with a transparent background. `
 |---|---|---|
 | `src` | required | One file, not a PNG folder. VP9 WebM with alpha; ProRes 4444 also renders but Studio cannot preview it |
 | `side` | `right` (16:9), `center` (9:16) | `left`, `right` or `center` |
-| `height` | 0.907 (16:9), 0.573 (9:16) | Clip height as a fraction of the frame |
+| `height` | 0.78 (16:9), 0.5 (9:16) | Height of the standing character, head to feet, as a fraction of the frame |
 | `loop` | `true` | Repeats until the cut ends |
 | `source_in_seconds` | 0 | Where playback starts in the clip |
 
-- **Clip canvas:** 1080×1920, 30 fps, whole body, feet centred 60px above the bottom edge, no floor shadow (one is drawn here).
+- **Clip canvas:** 1080×1920, 30 fps, whole body about 1280px tall, feet centred 60px above the bottom edge, arms inside the frame, no floor shadow (one is drawn here).
 - **Room for the text:** `text_card`, `hero_title`, `stat_card`, `callout`, `comparison`, `kpi_grid`, `progress_bar` and the charts move beside the character (16:9) or above it (9:16). Images, video and the full-screen UI scenes keep the frame, with the character in front.
 - **9:16 captions:** put them over the body, not the face: `subtitles.caption_props` = `{"wordSeparator": "", "fontSize": 56, "bottomOffset": 480}`. The empty separator is for Thai, whose words must be split beforehand.
 - **9:16 charts:** axis labels get very small. Prefer `stat_card`, `comparison` or `kpi_grid`.

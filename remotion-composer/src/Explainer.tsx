@@ -584,11 +584,12 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?
   theme,
   captionSafeBottom: frameCaptionSafeBottom = 0,
 }) => {
-  const { width, height } = useVideoConfig();
+  const frame = useVideoConfig();
   const panel =
     cut.character && CHARACTER_PANEL_TYPES.has(cut.type ?? "")
-      ? layoutCharacter(cut.character, width, height).content
+      ? layoutCharacter(cut.character, frame.width, frame.height).content
       : undefined;
+  const { width, height } = panel ?? frame;
   // The panel already ends above the captions.
   const captionSafeBottom = panel ? 0 : frameCaptionSafeBottom;
   const captionSafe = (element: React.ReactElement) =>
@@ -751,8 +752,8 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?
         cardBackgroundColor={cut.cardBackgroundColor || theme.surfaceColor}
         textColor={textColor}
         bottomInset={captionSafeBottom}
-        frameWidth={panel?.width ?? width}
-        frameHeight={panel?.height ?? height}
+        frameWidth={width}
+        frameHeight={height}
       />
     );
   }
