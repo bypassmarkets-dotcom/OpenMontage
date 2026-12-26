@@ -8,6 +8,7 @@ import {
   staticFile,
   Easing,
 } from "remotion";
+import { splitGraphemes } from "../lib/graphemes";
 
 export type ProductRevealProps = {
   productImage: string;
@@ -52,7 +53,7 @@ export const ProductReveal: React.FC<ProductRevealProps> = ({
 
   // === PHASE 2: Product name springs in letter by letter (1s delay) ===
   const nameDelay = fps * 1.2;
-  const nameChars = productName.split("");
+  const nameChars = splitGraphemes(productName);
 
   // === PHASE 3: Price reveals (3s delay) ===
   const priceDelay = fps * 3.2;
@@ -223,7 +224,7 @@ export const ProductReveal: React.FC<ProductRevealProps> = ({
                 style={{
                   display: "inline-block",
                   fontFamily:
-                    "'SF Pro Display', 'Helvetica Neue', 'Inter', system-ui, sans-serif",
+                    "'SF Pro Display', 'Helvetica Neue', 'Inter', Kanit, system-ui, sans-serif",
                   fontSize: 52,
                   fontWeight: 600,
                   letterSpacing: "0.02em",
@@ -251,7 +252,7 @@ export const ProductReveal: React.FC<ProductRevealProps> = ({
           <div
             style={{
               fontFamily:
-                "'SF Pro Display', 'Helvetica Neue', 'Inter', system-ui, sans-serif",
+                "'SF Pro Display', 'Helvetica Neue', 'Inter', Kanit, system-ui, sans-serif",
               fontSize: 36,
               fontWeight: 300,
               color: "#FFFFFF",
@@ -286,7 +287,7 @@ export const ProductReveal: React.FC<ProductRevealProps> = ({
           style={{
             opacity: taglineOpacity,
             fontFamily:
-              "'SF Pro Display', 'Helvetica Neue', 'Inter', system-ui, sans-serif",
+              "'SF Pro Display', 'Helvetica Neue', 'Inter', Kanit, system-ui, sans-serif",
             fontSize: 20,
             fontWeight: 300,
             color: "#777777",
@@ -302,7 +303,7 @@ export const ProductReveal: React.FC<ProductRevealProps> = ({
           style={{
             opacity: closerOpacity,
             fontFamily:
-              "'SF Pro Display', 'Helvetica Neue', 'Inter', system-ui, sans-serif",
+              "'SF Pro Display', 'Helvetica Neue', 'Inter', Kanit, system-ui, sans-serif",
             fontSize: 26,
             fontWeight: 500,
             color: "#BBBBBB",

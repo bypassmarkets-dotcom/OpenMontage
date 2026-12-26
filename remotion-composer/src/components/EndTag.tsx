@@ -138,7 +138,7 @@ export const EndTag: React.FC<EndTagProps> = ({
         <div
           style={{
             fontFamily:
-              "'Space Grotesk', 'Inter', 'Helvetica Neue', system-ui, sans-serif",
+              "'Space Grotesk', 'Inter', 'Helvetica Neue', Kanit, system-ui, sans-serif",
             fontWeight: 900,
             fontSize: 84,
             letterSpacing: "0.12em",

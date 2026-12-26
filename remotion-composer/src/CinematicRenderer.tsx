@@ -1,5 +1,6 @@
 import React from "react";
 import { loadSpaceGrotesk } from "./lib/localFonts";
+import { PREMOUNT_SECONDS } from "./lib/premount";
 import {
   AbsoluteFill,
   Audio,
@@ -503,6 +504,7 @@ export const CinematicRenderer: React.FC<CinematicRendererProps> = ({
               ? resolveSceneDurationFrames(scene, FPS)
               : Math.round(scene.durationSeconds * FPS)
           }
+          premountFor={PREMOUNT_SECONDS * FPS}
         >
           {scene.kind === "video" ? (
             <SceneVideo scene={scene} />

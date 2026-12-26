@@ -6,6 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { PREMOUNT_SECONDS } from "./lib/premount";
 import { CaptionOverlay, CaptionProps, WordCaption } from "./components/CaptionOverlay";
 import { resolveAsset } from "./lib/resolveAsset";
 import { TextCard } from "./components/TextCard";
@@ -345,6 +346,7 @@ export const TalkingHead: React.FC<TalkingHeadProps> = ({
             key={overlay.id || `overlay-${i}`}
             from={from}
             durationInFrames={duration}
+            premountFor={PREMOUNT_SECONDS * fps}
           >
             <PositionedOverlay overlay={overlay} />
           </Sequence>
