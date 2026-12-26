@@ -31,6 +31,7 @@ import type { TerminalStep } from "./components/TerminalScene";
 import { ScreenshotScene } from "./components/ScreenshotScene";
 import type { ScreenshotStep } from "./components/ScreenshotScene";
 import { ProviderChip } from "./components/ProviderChip";
+import { CharacterLayer, layoutCharacter, type CutCharacter } from "./components/CharacterLayer";
 import { resolveAsset } from "./lib/resolveAsset";
 import type { ParticleType } from "./components/ParticleOverlay";
 import { resolveTheme, type ThemeConfig, DEFAULT_THEME } from "./Root";
@@ -270,6 +271,8 @@ interface Cut {
   screenshotSteps?: ScreenshotStep[];
   screenshotSize?: { width: number; height: number };
   cursorStartAt?: [number, number];
+  // Transparent character clip drawn over the cut; text and chart scenes make room for it
+  character?: CutCharacter;
 }
 
 interface Overlay {
@@ -570,12 +573,24 @@ const BackgroundVideoLayer: React.FC<{
 // KPIGrid is not SVG: it receives the band as `bottomInset` and reflows its cards.
 const CHART_TYPES = new Set(["bar_chart", "line_chart", "pie_chart"]);
 
+// Scenes laid out inside their parent box: beside a character they get the free area, not the whole frame.
+// Images, video and the full-screen UI scenes keep the frame and the character stands in front.
+const CHARACTER_PANEL_TYPES = new Set([
+  "text_card", "stat_card", "callout", "comparison", "hero_title", "progress_bar", "kpi_grid", ...CHART_TYPES,
+]);
+
 const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?: number }> = ({
   cut,
   theme,
-  captionSafeBottom = 0,
+  captionSafeBottom: frameCaptionSafeBottom = 0,
 }) => {
   const { width, height } = useVideoConfig();
+  const panel =
+    cut.character && CHARACTER_PANEL_TYPES.has(cut.type ?? "")
+      ? layoutCharacter(cut.character, width, height).content
+      : undefined;
+  // The panel already ends above the captions.
+  const captionSafeBottom = panel ? 0 : frameCaptionSafeBottom;
   const captionSafe = (element: React.ReactElement) =>
     captionSafeBottom > 0 && CHART_TYPES.has(cut.type ?? "") ? (
       <AbsoluteFill style={{ background: bgColor }}>
@@ -585,7 +600,14 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?
       element
     );
   // Wrap component with background video or image if specified
-  const maybeWrapWithBg = (element: React.ReactElement) => {
+  const maybeWrapWithBg = (scene: React.ReactElement) => {
+    const element = panel ? (
+      <AbsoluteFill style={{ background: bgColor }}>
+        <div style={{ position: "absolute", overflow: "hidden", ...panel }}>{scene}</div>
+      </AbsoluteFill>
+    ) : (
+      scene
+    );
     if (cut.backgroundVideo) {
       return (
         <BackgroundVideoLayer
@@ -659,7 +681,7 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?
         accentColor={accent}
         textColor={textColor}
         subtitleColor={theme.mutedTextColor}
-        scrimBackground={heroScrim(theme)}
+        scrimBackground={panel ? "transparent" : heroScrim(theme)}
         fontFamily={headingFont}
       />
     );
@@ -729,8 +751,8 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig; captionSafeBottom?
         cardBackgroundColor={cut.cardBackgroundColor || theme.surfaceColor}
         textColor={textColor}
         bottomInset={captionSafeBottom}
-        frameWidth={width}
-        frameHeight={height}
+        frameWidth={panel?.width ?? width}
+        frameHeight={panel?.height ?? height}
       />
     );
   }
@@ -895,6 +917,7 @@ export const Explainer: React.FC<ExplainerProps> = (props) => {
         return (
           <Sequence key={cut.id} from={from} durationInFrames={duration} premountFor={PREMOUNT_SECONDS * fps}>
             <SceneRenderer cut={cut} theme={theme} captionSafeBottom={captionSafeBottom} />
+            {cut.character ? <CharacterLayer character={cut.character} /> : null}
           </Sequence>
         );
       })}

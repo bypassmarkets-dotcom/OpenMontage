@@ -78,6 +78,19 @@
           "screenshotSteps": { "type": "array" },
           "screenshotSize": { "type": "object" },
           "cursorStartAt": { "type": "array" },
+          "character": {
+            "type": "object",
+            "description": "Transparent character clip drawn over the cut (Remotion Explainer only; see remotion-composer/SCENE_TYPES.md)",
+            "required": ["src"],
+            "properties": {
+              "src": { "type": "string", "minLength": 1, "description": "1080x1920 clip with alpha: VP9 WebM or ProRes 4444" },
+              "side": { "type": "string", "enum": ["left", "right", "center"], "description": "Default: right in landscape, center in portrait" },
+              "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Clip height as a fraction of the frame height" },
+              "loop": { "type": "boolean", "default": true },
+              "source_in_seconds": { "type": "number", "minimum": 0 }
+            },
+            "additionalProperties": false
+          },
           "shot_language": { "type": "object", "description": "Same as scene_plan; read by the pre-compose slideshow-risk gate" },
           "shot_intent": { "type": "string" },
           "narrative_role": { "type": "string" },
