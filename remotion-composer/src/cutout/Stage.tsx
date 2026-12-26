@@ -102,6 +102,7 @@ export const Subtitle: React.FC<{ lines: { from: number; to: number; text: strin
       style={{
         position: "absolute", left: "6%", right: "6%", bottom: height * (portrait ? 0.17 : 0.06), textAlign: "center",
         fontFamily: FONT, fontWeight: 700, fontSize: Math.min(width, height) * (portrait ? 0.062 : 0.056), lineHeight: 1.4, color: "#fff",
+        WebkitTextStroke: `${Math.min(width, height) * 0.009}px #152536`, paintOrder: "stroke fill",
         textShadow: "0 3px 5px rgba(10,20,35,.85), 0 0 22px rgba(10,20,35,.75), 0 0 6px rgba(10,20,35,.8)",
       }}
     >
