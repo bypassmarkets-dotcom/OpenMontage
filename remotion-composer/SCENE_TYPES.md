@@ -26,6 +26,39 @@ When you add a new component, append it here and in `src/components/index.ts`.
 | **`terminal_scene`** | **`TerminalScene`** | **`steps`** (list of cmd/out/pause/pill) | **`terminalTitle`, `prompt`, `accentColor`** | **Synthetic terminal animation — NO real capture needed. See [`.agents/skills/synthetic-screen-recording/SKILL.md`](../.agents/skills/synthetic-screen-recording/SKILL.md)** |
 | **`screenshot_scene`** | **`ScreenshotScene`** | **`backgroundImage`** (path in `public/`), **`screenshotSteps`** (list of overlays) | **`screenshotSize` (natural px w/h), `cursorStartAt`, `accentColor`** | **Approach-1 synthetic UI — drop any screenshot, animate scripted overlays on top (cursor, click_pulse, type_into, bubble_append, typing_dots, highlight_box, callout_balloon). Viewer-indistinguishable from a real recording for 15–30s focused demos. Coordinates are normalized (0–1) against the contain-fit rect. See [`.agents/skills/synthetic-ui-recording/SKILL.md`](../.agents/skills/synthetic-ui-recording/SKILL.md) (planned).** |
 
+### Character over a cut (`cut.character`)
+
+Any cut can carry a pre-rendered character clip with a transparent background. `Explainer` only: `CinematicRenderer`, `TalkingHead` and HyperFrames ignore it.
+
+```json
+{ "id": "fact-1", "type": "stat_card", "source": "", "in_seconds": 0, "out_seconds": 5,
+  "stat": "71%", "subtitle": "ของผิวโลกคือน้ำ",
+  "character": { "src": "projects/demo/assets/character/presenter_point.webm" } }
+```
+
+| Field | Default | Notes |
+|---|---|---|
+| `src` | required | One file, not a PNG folder. VP9 WebM with alpha; ProRes 4444 also renders but Studio cannot preview it |
+| `side` | `right` (16:9), `center` (9:16) | `left`, `right` or `center` |
+| `height` | 0.78 (16:9), 0.5 (9:16) | Height of the standing character, head to feet, as a fraction of the frame |
+| `loop` | `true` | Repeats until the cut ends |
+| `source_in_seconds` | 0 | Where playback starts in the clip |
+
+- **Clip canvas:** 1080×1920, 30 fps, whole body about 1280px tall, feet centred 60px above the bottom edge, arms inside the frame, no floor shadow (one is drawn here).
+- **Room for the text:** `text_card`, `hero_title`, `stat_card`, `callout`, `comparison`, `kpi_grid`, `progress_bar` and the charts move beside the character (16:9) or above it (9:16). Images, video and the full-screen UI scenes keep the frame, with the character in front.
+- **9:16 captions:** put them over the body, not the face: `subtitles.caption_props` = `{"wordSeparator": "", "fontSize": 56, "bottomOffset": 480}`. The empty separator is for Thai, whose words must be split beforehand.
+- **9:16 charts:** axis labels get very small. Prefer `stat_card`, `comparison` or `kpi_grid`.
+- **Preview:** `ExplainerVertical` is `Explainer` at 1080×1920.
+
+PNG sequence to WebM:
+
+```bash
+ffmpeg -framerate 30 -start_number 1 -i talk_%04d.png \
+  -vf "scale=out_color_matrix=bt709:out_range=tv" \
+  -c:v libvpx-vp9 -pix_fmt yuva420p -crf 18 -b:v 0 -auto-alt-ref 0 \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 presenter_talk.webm
+```
+
 ---
 
 ## Overlay types (`overlay.type`)
