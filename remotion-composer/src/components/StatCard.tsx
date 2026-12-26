@@ -20,7 +20,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   color = "#FFFFFF",
   accentColor = "#F59E0B",
   backgroundColor = "#1F2937",
-  statFontFamily = "Inter, system-ui, sans-serif",
+  statFontFamily = "Inter, Sarabun, system-ui, sans-serif",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -66,7 +66,7 @@ export const StatCard: React.FC<StatCardProps> = ({
               opacity: subtitleOpacity,
               fontSize: subtitleFontSize,
               color,
-              fontFamily: "Inter, system-ui, sans-serif",
+              fontFamily: "Inter, Sarabun, system-ui, sans-serif",
               fontWeight: 400,
               marginTop: 16,
             }}

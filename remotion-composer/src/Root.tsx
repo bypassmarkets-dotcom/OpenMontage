@@ -16,6 +16,10 @@ import { ProductReveal, ProductRevealProps } from "./components/ProductReveal";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
 import { CollageBurst, CollageBurstProps } from "./CollageBurst";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
+import { loadThaiFonts } from "./lib/localFonts";
+
+// Every composition can be handed Thai text, so the Thai faces load once for all of them.
+loadThaiFonts();
 
 // ---------------------------------------------------------------------------
 // Theme System — prevents every video from looking like dark fintech

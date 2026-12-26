@@ -1,5 +1,6 @@
 import {
   AbsoluteFill,
+  Easing,
   interpolate,
   spring,
   useCurrentFrame,
@@ -42,7 +43,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   segments,
   height = 32,
   borderRadius = 8,
-  fontFamily = "Inter, system-ui, sans-serif",
+  fontFamily = "Inter, Sarabun, system-ui, sans-serif",
   textColor = "#1F2937",
   labelFontSize = 36,
   percentageFontSize = 28,
@@ -68,6 +69,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   // Build fill width based on animation style
   let fillFraction: number;
+  // What the label counts: the bar eases between steps, the number does not.
+  let settledFraction: number | undefined;
 
   if (animationStyle === "fill") {
     fillFraction = interpolate(
@@ -96,16 +99,29 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         : 1;
     fillFraction = base * pulseScale;
   } else {
-    // step — discrete jumps
+    // step — equal jumps that land exactly on the target value. Each jump eases over 0.15s as a
+    // function of the frame: a CSS transition runs on wall-clock time, which a render does not have.
     const stepCount = segments ? segments.length : 5;
-    const rawProgress = interpolate(
-      frame,
-      [10, Math.max(30, durationInFrames * 0.6)],
-      [0, clampedProgress / 100],
-      { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+    const stepStart = 10;
+    const stepEnd = Math.max(30, durationInFrames * 0.6);
+    const framesPerStep = (stepEnd - stepStart) / stepCount;
+    const stepsDone = Math.max(
+      0,
+      Math.min(stepCount, Math.floor((frame - stepStart) / framesPerStep))
     );
-    fillFraction =
-      Math.floor(rawProgress * stepCount) / stepCount;
+    const jump = interpolate(
+      frame - (stepStart + stepsDone * framesPerStep),
+      [0, Math.min(framesPerStep, 0.15 * fps)],
+      [0, 1],
+      {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      }
+    );
+    const stepSize = clampedProgress / 100 / stepCount;
+    settledFraction = stepsDone * stepSize;
+    fillFraction = stepsDone === 0 ? 0 : (stepsDone - 1 + jump) * stepSize;
   }
 
   // Percentage label spring (appears after fill starts)
@@ -116,7 +132,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   });
 
   // Rendered percentage tracks fill
-  const displayedPercent = Math.round(fillFraction * 100);
+  const displayedPercent = Math.round((settledFraction ?? fillFraction) * 100);
 
   // Segmented variant
   const isSegmented = segments && segments.length > 0;
@@ -218,10 +234,6 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
                   height: "100%",
                   backgroundColor: color,
                   borderRadius,
-                  transition:
-                    animationStyle === "step"
-                      ? "width 0.15s ease"
-                      : undefined,
                 }}
               />
             )}

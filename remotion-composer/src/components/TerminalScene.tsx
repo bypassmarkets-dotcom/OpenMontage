@@ -113,7 +113,7 @@ export const TerminalScene: React.FC<TerminalSceneProps> = ({
         justifyContent: "center",
         alignItems: "center",
         padding: "80px",
-        fontFamily: "'JetBrains Mono', 'Consolas', 'Monaco', monospace",
+        fontFamily: "'JetBrains Mono', 'Consolas', 'Monaco', Sarabun, monospace",
       }}
     >
       <div
@@ -150,7 +150,7 @@ export const TerminalScene: React.FC<TerminalSceneProps> = ({
               textAlign: "center",
               color: "#8E8E93",
               fontSize: 16,
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "Inter, Sarabun, sans-serif",
             }}
           >
             {title}
@@ -247,7 +247,7 @@ export const TerminalScene: React.FC<TerminalSceneProps> = ({
                   background: pill.color,
                   color: "#0B0F1A",
                   borderRadius: 999,
-                  fontFamily: "Inter, sans-serif",
+                  fontFamily: "Inter, Sarabun, sans-serif",
                   fontWeight: 700,
                   fontSize: 20,
                   letterSpacing: 0.2,

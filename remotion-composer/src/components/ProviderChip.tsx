@@ -70,7 +70,7 @@ export const ProviderChip: React.FC<ProviderChipProps> = ({
           style={{
             fontSize: 16,
             color: "rgba(255,255,255,0.6)",
-            fontFamily: "Inter, sans-serif",
+            fontFamily: "Inter, Sarabun, sans-serif",
             fontWeight: 500,
             letterSpacing: 1.5,
             textTransform: "uppercase",
@@ -85,7 +85,7 @@ export const ProviderChip: React.FC<ProviderChipProps> = ({
             border: `2px solid ${accentColor}`,
             borderRadius: 999,
             color: accentColor,
-            fontFamily: "'Space Grotesk', Inter, sans-serif",
+            fontFamily: "'Space Grotesk', Inter, Kanit, sans-serif",
             fontWeight: 700,
             fontSize: 28,
             letterSpacing: 0.3,

@@ -8,6 +8,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { splitGraphemes } from "./lib/graphemes";
 import { getVideoMetadata } from "@remotion/media-utils";
 import { loadPlayfair } from "./lib/localFonts";
 import { resolveAsset } from "./lib/resolveAsset";
@@ -47,7 +48,7 @@ const EditorialTagline: React.FC<{
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const chars = text.split("");
+  const chars = splitGraphemes(text);
 
   // Hold the title until the last 8 frames, then ease out.
   const fadeOut = interpolate(

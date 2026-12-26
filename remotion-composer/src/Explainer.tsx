@@ -10,6 +10,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadSpaceGrotesk } from "./lib/localFonts";
+import { PREMOUNT_SECONDS } from "./lib/premount";
 import { TextCard } from "./components/TextCard";
 import { StatCard } from "./components/StatCard";
 import { CalloutBox } from "./components/CalloutBox";
@@ -38,7 +39,7 @@ import { resolveTheme, type ThemeConfig, DEFAULT_THEME } from "./Root";
 const { fontFamily } = loadSpaceGrotesk(["400", "700"]);
 // Theme fonts resolve by name; the stack keeps a sans fallback when one is not installed.
 const headingStack = (theme: ThemeConfig) =>
-  `${theme.headingFont || fontFamily}, Inter, system-ui, sans-serif`;
+  `${theme.headingFont || fontFamily}, Inter, Kanit, system-ui, sans-serif`;
 
 // ---------------------------------------------------------------------------
 // Animated Background — Gradient Mesh + Floating Orbs
@@ -892,7 +893,7 @@ export const Explainer: React.FC<ExplainerProps> = (props) => {
         const duration = Math.round((cut.out_seconds - cut.in_seconds) * fps);
 
         return (
-          <Sequence key={cut.id} from={from} durationInFrames={duration}>
+          <Sequence key={cut.id} from={from} durationInFrames={duration} premountFor={PREMOUNT_SECONDS * fps}>
             <SceneRenderer cut={cut} theme={theme} captionSafeBottom={captionSafeBottom} />
           </Sequence>
         );
@@ -906,7 +907,7 @@ export const Explainer: React.FC<ExplainerProps> = (props) => {
         );
 
         return (
-          <Sequence key={`overlay-${i}`} from={from} durationInFrames={duration}>
+          <Sequence key={`overlay-${i}`} from={from} durationInFrames={duration} premountFor={PREMOUNT_SECONDS * fps}>
             <OverlayRenderer overlay={overlay} theme={theme} />
           </Sequence>
         );

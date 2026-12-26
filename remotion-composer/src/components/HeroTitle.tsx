@@ -5,6 +5,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { splitGraphemes } from "../lib/graphemes";
 
 type HeroTitleProps = {
   title: string;
@@ -34,14 +35,14 @@ export const HeroTitle: React.FC<HeroTitleProps> = ({
   accentColor = "#22D3EE",
   textColor = "#F8FAFC",
   subtitleColor = "#A78BFA",
-  fontFamily = "Space Grotesk, Inter, system-ui, sans-serif",
+  fontFamily = "Space Grotesk, Inter, Kanit, system-ui, sans-serif",
   scrimBackground = DEFAULT_SCRIM,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   // Staggered letter-by-letter spring
-  const titleChars = title.split("");
+  const titleChars = splitGraphemes(title);
 
   return (
     <AbsoluteFill

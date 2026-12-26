@@ -11,6 +11,7 @@ import {
 } from "remotion";
 import React from "react";
 import { loadPlayfair } from "./lib/localFonts";
+import { PREMOUNT_SECONDS } from "./lib/premount";
 import { resolveAsset } from "./lib/resolveAsset";
 
 const { fontFamily: playfairFamily } = loadPlayfair("normal", ["400", "700"]);
@@ -219,7 +220,9 @@ const CollageCard: React.FC<{ clip: CollageClip; frameW: number; frameH: number 
   const { fps } = useVideoConfig();
   const inFrame = clip.inSeconds * fps;
   const outFrame = clip.outSeconds * fps;
-  if (frame < inFrame - 2 || frame > outFrame + 8) return null;
+  // Mounted early so the media can load, but not shown until its entry.
+  if (frame < inFrame - PREMOUNT_SECONDS * fps || frame > outFrame + 8) return null;
+  const waiting = frame < inFrame - 2;
 
   const rel = frame - inFrame;
   const relOut = frame - outFrame;
@@ -345,7 +348,7 @@ const CollageCard: React.FC<{ clip: CollageClip; frameW: number; frameH: number 
         }}
       />
     ) : (
-      <Sequence from={inFrame} layout="none">
+      <Sequence from={inFrame} premountFor={PREMOUNT_SECONDS * fps}>
         <OffthreadVideo
           src={resolveAsset(clip.src)}
           startFrom={startFromFrames}
@@ -371,7 +374,7 @@ const CollageCard: React.FC<{ clip: CollageClip; frameW: number; frameH: number 
         height: h,
         transform: `translate(${offX}px, ${offY}px) rotate(${rot}deg) scale(${scale * idleScale})`,
         transformOrigin: "center center",
-        opacity,
+        opacity: waiting ? 0 : opacity,
         filter: blur > 0 ? `blur(${blur}px)` : undefined,
         willChange: "transform",
       }}
