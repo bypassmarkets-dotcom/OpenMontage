@@ -1,0 +1,15 @@
+{
+  "id": "nong-wang",
+  "name_th": "น้องวัง",
+  "palette": {
+    "skin": "#E9A877", "skin_lid": "#DB9466", "blush": "#E88468",
+    "hair": "#123244", "hair_tip": "#2FB5C4",
+    "eye_white": "#F8F5EE", "iris": "#8A4B1F", "pupil": "#160E0C", "lash": "#141B24",
+    "mouth": "#5A1720", "tongue": "#E4736B", "teeth": "#FFF9EE",
+    "shirt": "#2A3F86", "trim": "#D9482F",
+    "scarf_a": "#FFC23D", "scarf_b": "#D9482F", "scarf_c": "#FFF1CF",
+    "shorts": "#EAD9B8", "shorts_cuff": "#CDB487",
+    "shoe": "#1F8F92", "sole": "#FFF4E0", "sock": "#FFF9EE",
+    "pack": "#C9743A", "strap": "#8C4A25", "map": "#F6E7C4", "pin": "#FFD166"
+  }
+}
