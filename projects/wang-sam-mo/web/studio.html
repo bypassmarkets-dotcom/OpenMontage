@@ -43,6 +43,19 @@ body{overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--bod
 .f1x1 #brand{left:60px;top:48px}.f1x1 #hero{left:60px;top:90px;width:960px}.f1x1 #hero .main{font-size:100px}.f1x1 #hero .main2{font-size:64px}
 .f1x1 .pin.area .pinLabel{font-size:22px;padding:2px 9px 4px}
 .f1x1 #cap{left:60px;right:60px;bottom:90px}.f1x1 #credit{left:60px;bottom:36px}
+/* satellite look: dusk sky behind the terrain, no boxes behind text */
+.sat #stage{background:linear-gradient(180deg,#14263a 0%,#3a4a61 14%,#8d7478 25%,#b98f7c 33%,#15202c 60%)}
+.sat #shade{background:linear-gradient(180deg,#0f1a26d9 0%,#0f1a26b3 26%,#0f1a2600 46%,#0f1a2600 76%,#0f1a26b0 100%)}
+.f16x9.sat #stage{background:linear-gradient(180deg,#1a2d43 0%,#6f6572 16%,#b98f7c 30%,#15202c 60%)}
+.f16x9.sat #shade{background:linear-gradient(90deg,#0f1a26eb 0%,#0f1a26c4 28%,#0f1a2600 56%)}
+.sat #hero{opacity:1}.sat .hero{position:absolute;left:0;top:0;width:100%;text-shadow:0 2px 28px #0f1a26aa}
+.sat #hero .main{font-size:148px;font-weight:600;line-height:1.36}.sat #hero .main2{font-size:84px;font-weight:600}.sat #hero .sub{color:var(--ink)}.sat #hero .kicker{font-size:42px}
+.sat #credit{background:none;padding:0;margin:0;color:#ffffffcc;text-shadow:0 0 8px #0f1a26,0 0 14px #0f1a26}
+.sat .pinLabel{background:#0f1a26d9;color:#fff;font-size:38px;padding:8px 22px 12px;border-radius:40px}
+.sat .pinStem{width:2px;height:80px;background:#fff}.sat .pinDot{width:14px;height:14px;background:#fff;border:0;margin-bottom:-7px;box-shadow:0 0 0 6px #ffffff40}
+.sat .pin.area .pinLabel{background:#0f1a26cc;font-size:33px;padding:3px 16px 7px;margin-bottom:-28px}
+.f1x1.sat #hero .main{font-size:104px}.f1x1.sat .pin.area .pinLabel{font-size:24px;padding:1px 10px 4px}
+.f9x16.sat #credit{white-space:pre-line;line-height:1.5}
 </style></head>
 <body><div id="stage"><canvas id="gl"></canvas><div id="shade"></div><div id="pins"></div>
 <div id="brand"></div><div id="header"></div><div id="hero"></div><div id="chips"></div>
@@ -53,10 +66,10 @@ const st = document.documentElement.style, face = f => f === 'Kanit' ? 'Kanit' :
 for (const [k, v] of Object.entries(d.ui)) st.setProperty('--' + k, v);
 st.setProperty('--display', face(d.fonts.display)); st.setProperty('--body', face(d.fonts.body));
 st.setProperty('--w', d.cfg.width + 'px'); st.setProperty('--h', d.cfg.height + 'px');
-document.body.className = 'f' + d.format;
+document.body.className = 'f' + d.format + (d.cfg.look ? ' ' + d.cfg.look : '');
 document.getElementById('brand').textContent = d.brand;
-document.getElementById('credit').textContent = '© OpenStreetMap contributors · GISTDA/DOPA · AWS Terrain Tiles · ความสูงขยาย 18 เท่า';
+document.getElementById('credit').textContent = d.cfg.look === 'sat' ? 'Contains modified Copernicus Sentinel data 2025 · © OpenStreetMap contributors' + (d.format === '9x16' ? '\n' : ' · ') + 'GISTDA/DOPA · ความสูงขยาย 6 เท่า' : '© OpenStreetMap contributors · GISTDA/DOPA · AWS Terrain Tiles · ความสูงขยาย 18 เท่า';
 await Promise.all([600, 800].flatMap(w => [d.fonts.display, d.fonts.display + 't', d.fonts.body, d.fonts.body + 't'].map(f => document.fonts.load(`${w} 40px ${f}`, 'กA').catch(() => 0))));
 window.MAPCFG = d.cfg; window.STORY = d.story;
-await import('./scene.js');
+await import(d.cfg.look === 'sat' ? './scene-sat.js' : './scene.js');
 </script></body></html>

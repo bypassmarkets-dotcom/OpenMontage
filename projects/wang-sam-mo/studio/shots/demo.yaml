@@ -40,5 +40,5 @@ shots:
 
   - id: end
     beats: 7
-    camera: {to: {frame: region, el: 44, az: 14}, ease: out}
+    camera: {to: {frame: region, el: 44, az: 14}}
     title: {main: อ.วังสามหมอ, main2: จ.อุดรธานี}

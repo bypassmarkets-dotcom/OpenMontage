@@ -63,6 +63,14 @@ node studio/render.mjs demo.wsm-amber.9x16                        # output/demo.
 ```
 `build.py` refuses a title too long to read in its shot, a number without a source, low-contrast theme colours, and tambon names with under 1 s on screen.
 Preview while editing: serve `web/` and open `studio.html?c=demo.wsm-amber.9x16&play`. The audio is a synthesised guide beat, not final music.
+
+**Satellite look.** A theme with `look: sat` (`wsm-cinema`) draws real Sentinel-2 imagery through `web/scene-sat.js` instead of `scene.js`. Bake its textures once; they are not in git:
+```bash
+python3 studio/bake_sat.py /path/to/cache       # needs numpy scipy pillow rasterio curl; downloads about 2.5 GB
+python3 studio/build.py demo --theme wsm-cinema --format 9x16 && node studio/render.mjs demo.wsm-cinema.9x16
+```
+Heights are exaggerated 6x. Imagery is from January (dry season). Keep the Copernicus credit that the last shot shows.
+
 Camera frames: `region`, `district`, `stream`, `tambon:<name>`, `place:<id>`; distance is worked out per format.
 
 ## Text and timing edits
@@ -72,6 +80,7 @@ three spots that should be checked against the audio.
 
 ## Credits & licences
 - Map data © OpenStreetMap contributors (ODbL 1.0)
+- Satellite imagery: contains modified Copernicus Sentinel data 2025
 - Terrain tiles: AWS Open Data "Terrain Tiles" (Mapzen terrarium)
 - Font: Kanit (Cadson Demak, SIL Open Font License 1.1)
 - Three.js (MIT)

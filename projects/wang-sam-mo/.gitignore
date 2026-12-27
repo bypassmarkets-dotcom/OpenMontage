@@ -12,3 +12,5 @@ voiceover/
 
 # compiled by studio/build.py
 web/studio/
+# baked by studio/bake_sat.py
+web/sat/

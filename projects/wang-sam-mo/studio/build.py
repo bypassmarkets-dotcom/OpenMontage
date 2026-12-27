@@ -15,7 +15,7 @@ FORMATS = {  # shift: where the subject sits, fraction of frame. fit: share of t
     "16x9": dict(width=1920, height=1080, shift=[0.17, 0.0], fit=[0.56, 0.84]),
     "1x1": dict(width=1080, height=1080, shift=[0, 0.10], fit=[0.80, 0.66]),
 }
-KX, KZ, TAN = 106.5, 110.6, math.tan(math.radians(21))  # same projection and 42° lens as scene.js
+KX, KZ = 106.5, 110.6  # same projection as scene.js
 CPS = 14  # Thai characters a viewer reads per second
 
 
@@ -35,6 +35,7 @@ def compile_story(shots, theme, fmt, facts):
     geo = json.loads(GEO.read_text(encoding="utf-8").split("=", 1)[1].strip().rstrip(";"))
     stream = [p for l in json.loads((WEB / "data/map.json").read_text(encoding="utf-8"))["waterLines"] if l["name"] == "ลำพันชาด" for p in l["pts"]]
     F, errors, warns = FORMATS[fmt], [], []
+    TAN = math.tan(math.radians(theme.get("lens", 42) / 2))
     beat = 60 / shots["tempo"]["bpm"]
 
     def framing(c):
@@ -74,7 +75,8 @@ def compile_story(shots, theme, fmt, facts):
             need = visible(text) / CPS + .5
             if dur - .5 < need: errors.append(f"{s['id']}: title needs {need:.1f}s to read, shot is {dur:.1f}s")
             if re.search(r"\d", text) and not s.get("source"): errors.append(f"{s['id']}: number on screen without `source`")
-            heroes.append(dict(a=round(t + .15, 3), b=round(end + (9 if s is shots['shots'][-1] else -.1), 3), **ti))  # last title stays up
+            first = -1 if t == 0 else round(t + .15, 3)  # the first title is up on frame 0, which is also the thumbnail
+            heroes.append(dict(a=first, b=round(end + (9 if s is shots['shots'][-1] else -.1), 3), **ti))  # last title stays up
         if s.get("source") and s["source"] not in facts: errors.append(f"{s['id']}: unknown source {s['source']}")
         L = s.get("layers", {})
         if L.get("stream"): fx["streamStart"], fx["streamEnd"] = t, t + L["stream"] * beat
@@ -88,14 +90,15 @@ def compile_story(shots, theme, fmt, facts):
                 r = tb["c"]; A = cx = cy = 0
                 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]):
                     q = x1 * y2 - x2 * y1; A += q; cx += (x1 + x2) * q; cy += (y1 + y2) * q
-                tambons.append(dict(ring=r + r[:1], a=a, b=end))
+                tambons.append(dict(code=tb["code"], ring=r + r[:1], a=a, b=end))
                 pins.append(dict(id=tb["code"], kind="area", label=tb["name"].replace("ตำบล", "ต."), lon=cx / (3 * A), lat=cy / (3 * A), a=a, b=end))
         t = end
     if marks[0]["b"] > 4: warns.append("hook is longer than 4s")
     ui = theme["ui"]
     for a, b in (("ink", "bg"), ("dim", "bg"), ("accent", "bg"), ("accentInk", "accent")):
         if contrast(ui[a], ui[b]) < 4.5: errors.append(f"theme: {a} on {b} contrast {contrast(ui[a], ui[b]):.1f} < 4.5")
-    return dict(cfg=dict(width=F["width"], height=F["height"], shift=F["shift"], theme=theme["map"], tambons=tambons),
+    return dict(cfg=dict(width=F["width"], height=F["height"], shift=F["shift"], theme=theme["map"], tambons=tambons,
+                         look=theme.get("look"), lens=theme.get("lens", 42), shots=marks),
                 ui=ui, fonts=theme["fonts"], format=fmt, brand=shots["brand"], fps=shots["fps"], shots=marks, beat=beat,
                 story=dict(duration=round(t, 3), captions=shots.get("captions", []), heroes=heroes, chips=[], pins=pins, kf=kf, fx=fx)), errors, warns
 

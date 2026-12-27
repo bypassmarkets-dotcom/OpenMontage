@@ -1,0 +1,7 @@
+# Real Sentinel-2 imagery, low evening sun. Run studio/bake_sat.py once before using this look.
+label: ภาพยนตร์ (ดาวเทียมแสงเย็น)
+look: sat
+lens: 28                       # degrees; a longer lens flattens less and hides the map edge
+fonts: {display: NST, body: PLEX}
+ui: {bg: "#0F1A26", panel: "#0F1A26", ink: "#FFFFFF", dim: "#E9E2D6", accent: "#FFC45E", accentInk: "#1A1205", water: "#8FE3EA"}
+map: {border: "#FFE9BE", glow: "#FFB648", tambon: "#FFFFFF", stream: "#7FE4F2", haze: "#B98F7C", outside: "#5C7690"}
