@@ -1,0 +1,22 @@
+# From wsm-community/public/static/style.css
+label: เว็บวังสามหมอ (อำพันบนดำอุ่น)
+fonts: {display: NST, body: PLEX}
+ui: {bg: "#100E0C", panel: "#17140F", ink: "#F4EFE6", dim: "#C6C0B6", accent: "#E7A33C", accentInk: "#1A1205", water: "#72C4CA"}
+map:
+  background: "#100E0C"
+  base: "#0A0907"
+  fog: "#17140F"
+  outsideLow: "#1C1813"
+  outsideHigh: "#3B342A"
+  ramp0: "#3A4A3C"
+  ramp1: "#566246"
+  ramp2: "#7F7A4E"
+  ramp3: "#AB8F57"
+  ramp4: "#D3AE72"
+  ramp5: "#F4E3C0"
+  boundary: "#F6C266"
+  boundaryGlow: "#E7A33C"
+  tambon: "#F4EFE6"
+  water: "#72C4CA"
+  waterMinor: "#5FA9AF"
+  stream: "#72C4CA"

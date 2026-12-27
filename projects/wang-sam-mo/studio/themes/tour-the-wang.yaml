@@ -1,0 +1,5 @@
+# From web/index.html and the original film's scene colours (map: {} keeps them)
+label: Tour The Wang (ทองบนกรมท่า)
+fonts: {display: Kanit, body: Kanit}
+ui: {bg: "#06121A", panel: "#040E15", ink: "#FFFFFF", dim: "#CFE6EE", accent: "#FFD166", accentInk: "#0B1A22", water: "#5FE3FF"}
+map: {}

@@ -1,0 +1,9 @@
+# Every number or claim on screen names one of these. Details and links: ../sources.md
+area: {claim: "727.3 ตร.กม.", source: "Thai Wikipedia; สำนักงานพาณิชย์จังหวัดอุดรธานี (727.265)"}
+tambons: {claim: "6 ตำบล", source: "Thai Wikipedia; แนวเขต GISTDA/DOPA 2556"}
+stream: {claim: "ลำพันชาดไหลลงอ่างเก็บน้ำลำปาว", source: "แผนอุทกภัยจังหวัดอุดรธานี 2566; OpenStreetMap"}
+forest: {claim: "วนอุทยานวังสามหมอ 2,081 ไร่", source: "กรมอุทยานแห่งชาติ (portal.dnp.go.th)"}
+places:
+  office: {label: ที่ว่าการอำเภอ, lon: 103.42861, lat: 16.94972}
+  forest: {label: วนอุทยานวังสามหมอ, lon: 103.50070, lat: 17.06092}
+  reservoir: {label: อ่างเก็บน้ำลำพันชาด (โดยประมาณ), lon: 103.5155, lat: 17.003}

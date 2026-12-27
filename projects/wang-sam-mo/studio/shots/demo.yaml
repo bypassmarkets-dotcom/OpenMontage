@@ -1,0 +1,44 @@
+# Quote text that contains a comma. One shot = one block. Length is `beats` (from tempo.bpm) or `seconds` (to match a voiceover).
+title: วังสามหมอในแผนที่
+fps: 30
+tempo: {bpm: 100}
+brand: TOUR THE WANG
+shots:
+  - id: hook
+    beats: 5
+    camera: {from: {frame: region, el: 58, az: 30}, to: {frame: district, el: 46, az: 14}, ease: out}
+    title: {main: วังสามหมอ, main2: อยู่ตรงนี้}
+
+  - id: district
+    beats: 6
+    camera: {to: {frame: district, el: 40, az: -10}}
+    title: {kicker: จังหวัดอุดรธานี, main: 727 ตร.กม., sub: พื้นที่ทั้งอำเภอ}
+    source: area
+
+  - id: tambons
+    beats: 9
+    camera: {to: {frame: district, el: 62, az: -4}, ease: out}
+    layers: {tambons: true}          # borders and names appear one per beat
+    title: {kicker: แบ่งเป็น, main: 6 ตำบล}
+    source: tambons
+
+  - id: stream
+    beats: 8
+    cut: true
+    camera: {from: {frame: "stream", el: 34, az: 40}, to: {frame: "stream", el: 40, az: 16}, ease: linear}
+    layers: {stream: 6}              # river draws on over 6 beats
+    title: {kicker: ลำน้ำ, main: ลำพันชาด, sub: ไหลลงสู่อ่างเก็บน้ำลำปาว}
+    source: stream
+
+  - id: forest
+    beats: 7
+    cut: true
+    camera: {from: {frame: "place:forest", el: 30, az: -30}, to: {frame: "place:forest", el: 36, az: -8}, ease: linear}
+    layers: {pins: [forest]}
+    title: {kicker: ธรรมชาติ, main: "2,081 ไร่", sub: พื้นที่วนอุทยาน}
+    source: forest
+
+  - id: end
+    beats: 7
+    camera: {to: {frame: region, el: 44, az: 14}, ease: out}
+    title: {main: อ.วังสามหมอ, main2: จ.อุดรธานี}
