@@ -64,7 +64,12 @@ def compile_story(shots, theme, fmt, facts):
         elif prev: start = prev
         else: errors.append(f"{s['id']}: first shot needs camera.from"); start = framing(cam["to"])
         to = framing(cam["to"])
-        kf += [[round(t, 3), *start, cam.get("ease", "inout")], [round(end, 3), *to, cam.get("ease", "inout")]]
+        ease = cam.get("ease", "inout")
+        kf.append([round(t, 3), *start, ease])
+        if "beats" in cam:  # the move lands early and the camera holds still for the rest of the shot
+            if cam["beats"] * beat >= dur: errors.append(f"{s['id']}: camera.beats must be shorter than the shot")
+            kf.append([round(t + cam["beats"] * beat, 3), *to, ease])
+        kf.append([round(end, 3), *to, ease])
         prev = to
         marks.append(dict(id=s["id"], a=round(t, 3), b=round(end, 3), cut=bool(s.get("cut"))))
         ti = s.get("title")

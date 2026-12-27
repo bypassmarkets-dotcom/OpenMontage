@@ -71,7 +71,7 @@ python3 studio/build.py demo --theme wsm-cinema --format 9x16 && node studio/ren
 ```
 Heights are exaggerated 6x. Imagery is from January (dry season). Keep the Copernicus credit that the last shot shows.
 
-Camera frames: `region`, `district`, `stream`, `tambon:<name>`, `place:<id>`; distance is worked out per format.
+Camera frames: `region`, `district`, `stream`, `tambon:<name>`, `place:<id>`; distance is worked out per format. `camera.beats` lands the move early and holds the camera still for the rest of the shot.
 
 ## Text and timing edits
 All words live in `web/story.js` (`captions`, `heroes`, `chips`, `pins`, `kf`). Timings are seconds

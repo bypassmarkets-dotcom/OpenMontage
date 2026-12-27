@@ -1,0 +1,46 @@
+# Faster cut of demo.yaml. Idea: start at ground level, lift to the sky, dive back in for river and forest.
+# No forest area on screen: published figures conflict (2,081 vs about 18,750 rai).
+title: วังสามหมอเมื่อมองจากฟ้า
+fps: 30
+tempo: {bpm: 120}
+brand: TOUR THE WANG
+shots:
+  - id: lift
+    beats: 5
+    camera: {from: {frame: "place:forest", el: 24, az: -44, radius_km: 5}, to: {frame: district, el: 52, az: 8}, ease: out}
+    title: {main: วังสามหมอ, main2: เมื่อมองจากฟ้า}
+
+  - id: area
+    beats: 5
+    cut: true
+    camera: {from: {frame: district, el: 84, az: 34, zoom: 1.5}, to: {frame: district, el: 80, az: 0}, ease: out}
+    title: {kicker: ทั้งอำเภอ, main: 727 ตร.กม.}
+    source: area
+
+  - id: tambons
+    beats: 9
+    camera: {to: {frame: district, el: 62, az: -5, zoom: 1.05}, ease: linear}
+    layers: {tambons: true}
+    title: {kicker: แบ่งเป็น, main: 6 ตำบล}
+    source: tambons
+
+  - id: stream
+    beats: 7
+    cut: true
+    camera: {from: {frame: "place:reservoir", el: 28, az: 56, radius_km: 4}, to: {frame: stream, el: 40, az: 14}, ease: inout}
+    layers: {stream: 6}
+    title: {kicker: ลำน้ำ, main: ลำพันชาด, sub: ไหลลงสู่อ่างเก็บน้ำลำปาว}
+    source: stream
+
+  - id: forest
+    beats: 5
+    cut: true
+    camera: {from: {frame: "place:forest", el: 18, az: -78, radius_km: 5}, to: {frame: "place:forest", el: 30, az: -20, radius_km: 5}, ease: out}
+    layers: {pins: [forest]}
+    title: {kicker: ธรรมชาติ, main: วนอุทยาน}
+    source: forest
+
+  - id: end
+    beats: 8
+    camera: {to: {frame: region, el: 50, az: 8}, ease: out, beats: 5}
+    title: {main: อ.วังสามหมอ, main2: จ.อุดรธานี}
