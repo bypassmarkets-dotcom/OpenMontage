@@ -2,7 +2,12 @@
 import * as THREE from './vendor/three/three.module.js';
 
 const S = window.STORY;
-const W = 1080, H = 1920;
+// CFG is set by studio.html (theme, format, layers). Without it every value below is the original film's.
+const CFG = window.MAPCFG || {};
+const T = CFG.theme || {};
+const W = CFG.width || 1080, H = CFG.height || 1920;
+const hex = (k, d) => T[k] ?? d;
+const rgb = (k, d) => { if (!T[k]) return new THREE.Vector3(...d); const n = parseInt(T[k].slice(1), 16); return new THREE.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 const $ = id => document.getElementById(id);
 
 const canvas = $('gl');
@@ -11,7 +16,7 @@ const CS = parseFloat(QS.get('cs') || '1');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: QS.get('aa') !== '0', preserveDrawingBuffer: true });
 renderer.setPixelRatio(CS);
 renderer.setSize(W, H, false);
-renderer.setClearColor(0x07151f, 1);
+renderer.setClearColor(hex('background', 0x07151f), 1);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, W / H, 0.4, 1200);
 
@@ -92,7 +97,10 @@ const terrGeo = new THREE.BufferGeometry();
   terrGeo.computeVertexNormals();
 }
 const terrainMat = new THREE.ShaderMaterial({
-  uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uCam: { value: new THREE.Vector3() } },
+  uniforms: { uSun: { value: new THREE.Vector3(0.5, 0.7, 0.4) }, uCam: { value: new THREE.Vector3() },
+    uRamp: { value: [[0.07,0.36,0.34],[0.15,0.49,0.37],[0.36,0.61,0.39],[0.66,0.70,0.43],[0.86,0.76,0.52],[0.96,0.91,0.82]].map((d, i) => rgb('ramp' + i, d)) },
+    uOutLow: { value: rgb('outsideLow', [0.05,0.13,0.18]) }, uOutHigh: { value: rgb('outsideHigh', [0.17,0.28,0.32]) },
+    uFog: { value: rgb('fog', [0.055,0.13,0.18]) } },
   vertexShader: `
     attribute float elev; attribute float inside;
     varying float vElev; varying float vInside; varying vec3 vN; varying vec3 vP;
@@ -105,11 +113,10 @@ const terrainMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     precision highp float;
-    uniform vec3 uSun; uniform vec3 uCam;
+    uniform vec3 uSun; uniform vec3 uCam; uniform vec3 uRamp[6]; uniform vec3 uOutLow; uniform vec3 uOutHigh; uniform vec3 uFog;
     varying float vElev; varying float vInside; varying vec3 vN; varying vec3 vP;
     vec3 ramp(float e){
-      vec3 c0=vec3(0.07,0.36,0.34), c1=vec3(0.15,0.49,0.37), c2=vec3(0.36,0.61,0.39),
-           c3=vec3(0.66,0.70,0.43), c4=vec3(0.86,0.76,0.52), c5=vec3(0.96,0.91,0.82);
+      vec3 c0=uRamp[0], c1=uRamp[1], c2=uRamp[2], c3=uRamp[3], c4=uRamp[4], c5=uRamp[5];
       float t=clamp((e-140.0)/500.0,0.0,1.0);
       if(t<0.2) return mix(c0,c1,t/0.2);
       if(t<0.4) return mix(c1,c2,(t-0.2)/0.2);
@@ -122,14 +129,14 @@ const terrainMat = new THREE.ShaderMaterial({
       float ndl=max(dot(n,uSun),0.0);
       float hgl=clamp((vElev-140.0)/500.0,0.0,1.0);
       vec3 colIn=ramp(vElev)*(0.38+0.80*ndl);
-      vec3 colOut=mix(vec3(0.05,0.13,0.18), vec3(0.17,0.28,0.32), hgl)*(0.42+0.78*ndl);
+      vec3 colOut=mix(uOutLow, uOutHigh, hgl)*(0.42+0.78*ndl);
       vec3 col=mix(colOut,colIn,vInside);
       float c=abs(fract(vElev/25.0)-0.5);
       float w=fwidth(vElev/25.0);
       float line=1.0-smoothstep(0.5-w*1.5,0.5-w*0.25,c);
       col*=mix(1.0,0.74,line*mix(0.55,1.0,vInside));
       float d=length(vP-uCam);
-      col=mix(col, vec3(0.055,0.13,0.18), smoothstep(95.0,280.0,d)*0.72);
+      col=mix(col, uFog, smoothstep(95.0,280.0,d)*0.72);
       // rim light on peaks
       col+=vec3(1.0,0.82,0.55)*pow(hgl,3.0)*0.10*vInside;
       gl_FragColor=vec4(col,1.0);
@@ -139,7 +146,7 @@ land.add(new THREE.Mesh(terrGeo, terrainMat));
 
 // dark base plate for a "map model" feel
 {
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ color: 0x081822 }));
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ color: hex('base', 0x081822) }));
   base.rotation.x = -Math.PI / 2; base.position.y = -1.35;
   scene.add(base);
 }
@@ -175,14 +182,22 @@ function makeRibbon(pts, width) {
   }
   const total = cum || 1;
   pts.forEach(p => p.u /= total);
-  const outer = new THREE.Mesh(makeRibbon(pts, 0.9), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
-  const inner = new THREE.Mesh(makeRibbon(pts, 0.26), new THREE.MeshBasicMaterial({ color: 0xffe29a, transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide }));
+  const outer = new THREE.Mesh(makeRibbon(pts, 0.9), new THREE.MeshBasicMaterial({ color: hex('boundaryGlow', 0xffb347), transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+  const inner = new THREE.Mesh(makeRibbon(pts, 0.26), new THREE.MeshBasicMaterial({ color: hex('boundary', 0xffe29a), transparent: true, opacity: 0.98, depthWrite: false, side: THREE.DoubleSide }));
   outer.renderOrder = 3; inner.renderOrder = 4;
   land.add(outer, inner);
 }
 
+// ---------- tambon borders (studio only) ----------
+const tambonMats = [];
+if (CFG.tambons) for (const t of CFG.tambons) {
+  const mat = new THREE.MeshBasicMaterial({ color: hex('tambon', 0xffffff), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(makeRibbon(t.ring.map(([lo, la]) => { const [x, z] = xz(lo, la); return { x, y: yAt(lo, la) + 0.2, z, u: 0 }; }), 0.2), mat);
+  m.renderOrder = 3; land.add(m); tambonMats.push({ mat, m, a: t.a, b: t.b });
+}
+
 // ---------- water polygons ----------
-const waterMat = new THREE.MeshBasicMaterial({ color: 0x3fd0ee, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide });
+const waterMat = new THREE.MeshBasicMaterial({ color: hex('water', 0x3fd0ee), transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide });
 {
   const pb = [bounds.west - 0.02, bounds.south - 0.02, bounds.east + 0.02, bounds.north + 0.02];
   let cnt = 0;
@@ -244,7 +259,7 @@ function chainToPts(chain, lift) {
 {
   const byName = {};
   for (const l of map.waterLines) { if (!l.name) continue; (byName[l.name] ||= []).push(l); }
-  const minorMat = new THREE.MeshBasicMaterial({ color: 0x58d6f2, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
+  const minorMat = new THREE.MeshBasicMaterial({ color: hex('waterMinor', 0x58d6f2), transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
   for (const [name, ls] of Object.entries(byName)) {
     if (name === 'ลำพันชาด') continue;
     for (const l of ls) {
@@ -256,7 +271,7 @@ function chainToPts(chain, lift) {
 }
 
 // Lam Phan Chat highlight stream — draws along the river during act 5
-const streamUniforms = { uProgress: { value: 0 }, uTime: { value: 0 } };
+const streamUniforms = { uProgress: { value: 0 }, uTime: { value: 0 }, uStream: { value: rgb('stream', [0.30,0.86,1.0]) } };
 let streamPts = null;
 {
   const lines = map.waterLines.filter(l => l.name === 'ลำพันชาด');
@@ -266,10 +281,10 @@ let streamPts = null;
   const mat = new THREE.ShaderMaterial({
     uniforms: streamUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: `attribute float u; varying float vU; void main(){ vU=u; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `precision highp float; uniform float uProgress; uniform float uTime; varying float vU;
+    fragmentShader: `precision highp float; uniform float uProgress; uniform float uTime; uniform vec3 uStream; varying float vU;
       void main(){ if(vU>uProgress) discard;
         float pulse=fract(vU*22.0-uTime*0.9); float g=smoothstep(0.55,1.0,pulse);
-        vec3 c=mix(vec3(0.30,0.86,1.0), vec3(1.0,1.0,1.0), g*0.85);
+        vec3 c=mix(uStream, vec3(1.0,1.0,1.0), g*0.85);
         gl_FragColor=vec4(c,1.0); }`,
   });
   const glow = new THREE.Mesh(makeRibbon(streamPts, 0.62), new THREE.ShaderMaterial({
@@ -361,7 +376,7 @@ const birds = [];
 // ---------- pins (DOM labels anchored in 3D) ----------
 const pinRoot = $('pins');
 const pinEls = S.pins.map(p => {
-  const el = document.createElement('div'); el.className = 'pin';
+  const el = document.createElement('div'); el.className = 'pin' + (p.kind ? ' ' + p.kind : '');
   el.innerHTML = `<div class="pinLabel">${p.label}</div><div class="pinStem"></div><div class="pinDot"></div>`;
   pinRoot.appendChild(el);
   const [x, z] = xz(p.lon, p.lat);
@@ -464,9 +479,10 @@ function updateChips(t) {
 const kf = S.kf;
 function camAt(t) {
   let i = 0; while (i < kf.length - 2 && t >= kf[i + 1][0]) i++;
-  const A = kf[i], B = kf[i + 1]; const u = easeIO((t - A[0]) / (B[0] - A[0]));
+  const A = kf[i], B = kf[i + 1]; const raw = clamp01((t - A[0]) / (B[0] - A[0]));
+  const u = A[6] === 'out' ? 1 - (1 - raw) ** 3 : A[6] === 'linear' ? raw : easeIO(raw);
   const L = k => A[k] + (B[k] - A[k]) * u;
-  return { lon: L(1), lat: L(2), dist: L(3), el: L(4), az: L(5) };
+  return { lon: L(1), lat: L(2), dist: A[6] ? A[3] * (B[3] / A[3]) ** u : L(3), el: L(4), az: L(5) };
 }
 
 const sun = new THREE.Vector3();
@@ -476,7 +492,7 @@ let ready = false;
 function setTime(t) {
   t = Math.max(0, Math.min(S.duration, t));
   // terrain rise
-  const rise = Math.max(0.015, easeIO((t - 0.25) / 4.4));
+  const rise = Math.max(0.015, easeIO((t - 0.25) / (S.fx.riseSec || 4.4)));
   land.scale.y = rise;
 
   // camera
@@ -486,6 +502,7 @@ function setTime(t) {
   const elR = c.el * Math.PI / 180, azR = c.az * Math.PI / 180;
   camera.position.set(tx + c.dist * Math.cos(elR) * Math.sin(azR), ty + c.dist * Math.sin(elR), tz + c.dist * Math.cos(elR) * Math.cos(azR));
   camera.lookAt(tx, ty, tz);
+  if (CFG.shift) camera.setViewOffset(W, H, -CFG.shift[0] * W, -CFG.shift[1] * H, W, H);
   camera.updateMatrixWorld();
 
   // sun & uniforms
@@ -518,6 +535,11 @@ function setTime(t) {
     const lon = LON0 + bx / KX, lat = LAT0 - bz / KZ;
     b.sp.position.set(bx, yAt(lon, lat) * rise + 5.2 + Math.sin(t * 0.7 + b.ph) * 0.5, bz);
     b.sp.material.opacity = ba * 0.9; b.sp.visible = ba > 0.001;
+  }
+
+  for (const tm of tambonMats) {
+    const o = smooth(tm.a, tm.a + 0.35, t) * (1 - smooth(tm.b - 0.35, tm.b, t));
+    tm.mat.opacity = o * 0.85; tm.m.visible = o > 0.001;
   }
 
   // pins

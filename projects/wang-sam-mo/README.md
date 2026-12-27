@@ -48,6 +48,23 @@ bash finish.sh                                # encode
 ```
 On a normal desktop Chrome the scene can also be previewed live: `index.html?play` (add `?t=104` for a still).
 
+## Studio: new clips from a shot list
+`studio/` reuses the same terrain and boundaries for short clips. The original film's page (`index.html`) is unaffected.
+
+| File | Controls |
+|---|---|
+| `studio/shots/<name>.yaml` | shot order, length in beats (`tempo.bpm`) or `seconds`, camera, titles, layers |
+| `studio/themes/<name>.yaml` | brand colours and fonts for map and text |
+| `studio/facts.yaml` | the source behind each figure on screen, and place coordinates |
+
+```bash
+python3 studio/build.py demo --theme wsm-amber --format 9x16      # 9x16, 16x9 or 1x1; checks the shot list
+node studio/render.mjs demo.wsm-amber.9x16                        # output/demo.wsm-amber.9x16.mp4
+```
+`build.py` refuses a title too long to read in its shot, a number without a source, low-contrast theme colours, and tambon names with under 1 s on screen.
+Preview while editing: serve `web/` and open `studio.html?c=demo.wsm-amber.9x16&play`. The audio is a synthesised guide beat, not final music.
+Camera frames: `region`, `district`, `stream`, `tambon:<name>`, `place:<id>`; distance is worked out per format.
+
 ## Text and timing edits
 All words live in `web/story.js` (`captions`, `heroes`, `chips`, `pins`, `kf`). Timings are seconds
 on the 282 s recording. Frame grabs of the supplied transcript are cleaned; see `sources.md` for the

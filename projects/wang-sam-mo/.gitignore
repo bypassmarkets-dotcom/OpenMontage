@@ -9,3 +9,6 @@ web/data/*.tmp
 
 # supplied recording (kept local; add your own voiceover/ folder to re-render)
 voiceover/
+
+# compiled by studio/build.py
+web/studio/
